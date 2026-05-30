@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔罗牌学习社群</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f0e17;color:#fffffe;min-height:100vh}
+.header{background:linear-gradient(135deg,#2a1f5e,#1a1145);padding:28px 0;text-align:center;border-bottom:2px solid #7f5af0;position:relative;overflow:hidden}
+.header::before{content:"✦ ☽ ✦";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:120px;opacity:.04;letter-spacing:40px;white-space:nowrap}
+.header h1{font-size:2rem;letter-spacing:4px;color:#e0cffc}
+.header p{color:#a78bfa;margin-top:6px;font-size:.95rem;letter-spacing:2px}
+.tabs{display:flex;justify-content:center;gap:6px;padding:18px 16px 0;flex-wrap:wrap}
+.tab-btn{padding:10px 22px;border:1px solid #7f5af0;background:transparent;color:#a78bfa;border-radius:8px;cursor:pointer;font-size:.9rem;transition:all .25s}
+.tab-btn:hover{background:#7f5af033}
+.tab-btn.active{background:#7f5af0;color:#fff}
+.container{max-width:900px;margin:24px auto;padding:0 16px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#1a1145;border:1px solid #2d2460;border-radius:12px;padding:22px;margin-bottom:16px}
+.card h3{color:#e0cffc;margin-bottom:14px;font-size:1.1rem;border-left:3px solid #7f5af0;padding-left:10px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;margin-bottom:5px;color:#a78bfa;font-size:.88rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;background:#0f0e17;border:1px solid #2d2460;border-radius:6px;color:#fffffe;font-size:.9rem;outline:none;transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#7f5af0}
+.form-group textarea{min-height:80px;resize:vertical}
+.form-group select option{background:#1a1145;color:#fffffe}
+.checkbox-group{display:flex;align-items:center;gap:8px}
+.checkbox-group input[type=checkbox]{width:auto;accent-color:#7f5af0}
+.btn{padding:10px 24px;background:#7f5af0;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;transition:all .25s}
+.btn:hover{background:#6d44d8}
+.btn-sm{padding:6px 14px;font-size:.82rem}
+.btn-like{background:#2d2460;display:inline-flex;align-items:center;gap:4px}
+.btn-like:hover{background:#7f5af0}
+.btn-like.liked{background:#5a3db5;pointer-events:none}
+.reading-card{border:1px solid #2d2460;border-radius:10px;padding:18px;margin-bottom:14px;background:#1a1145;transition:border .2s}
+.reading-card:hover{border-color:#7f5af0}
+.reading-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:.82rem}
+.tag{background:#2d2460;color:#a78bfa;padding:3px 10px;border-radius:12px;font-size:.78rem}
+.tag-progress{background:#7f5af033;color:#c4b5fd}
+.reading-question{color:#e0cffc;font-weight:600;margin-bottom:8px}
+.reading-body{color:#d4d0e8;font-size:.9rem;line-height:1.7;white-space:pre-wrap}
+.reading-footer{margin-top:12px;display:flex;align-items:center;gap:10px}
+.top-item{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #2d2460}
+.top-item:last-child{border-bottom:none}
+.top-rank{width:32px;height:32px;border-radius:50%;background:#7f5af0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;margin-right:12px;flex-shrink:0}
+.top-rank.gold{background:#f59e0b}
+.top-rank.silver{background:#94a3b8}
+.top-rank.bronze{background:#c2703e}
+.top-info{flex:1}
+.top-name{color:#e0cffc;font-weight:600}
+.top-count{color:#a78bfa;font-size:.85rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.stat-box{background:#0f0e17;border:1px solid #2d2460;border-radius:8px;padding:14px;text-align:center}
+.stat-num{font-size:1.6rem;color:#7f5af0;font-weight:700}
+.stat-label{font-size:.78rem;color:#a78bfa;margin-top:3px}
+.dist-bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.dist-label{width:70px;text-align:right;color:#a78bfa;font-size:.85rem}
+.dist-track{flex:1;height:20px;background:#0f0e17;border-radius:10px;overflow:hidden}
+.dist-fill{height:100%;background:linear-gradient(90deg,#7f5af0,#a78bfa);border-radius:10px;transition:width .5s}
+.dist-count{color:#e0cffc;font-size:.85rem;width:30px}
+.msg{padding:10px 16px;border-radius:8px;margin-bottom:12px;font-size:.88rem;display:none}
+.msg.show{display:block}
+.msg-ok{background:#05966933;color:#6ee7b7;border:1px solid #05966955}
+.msg-err{background:#dc262633;color:#fca5a5;border:1px solid #dc262655}
+.empty{text-align:center;color:#7f5af0;padding:40px 0;font-size:.95rem}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>☽ 塔罗牌学习社群 ☾</h1>
+  <p>记录解读 · 分享心得 · 共同成长</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="register">✦ 成员注册</button>
+  <button class="tab-btn" data-tab="record">✦ 解读记录</button>
+  <button class="tab-btn" data-tab="community">✦ 社群分享</button>
+  <button class="tab-btn" data-tab="stats">✦ 个人统计</button>
+  <button class="tab-btn" data-tab="top5">✦ 活跃排行</button>
+</div>
+
+<div class="container">
+
+  <div id="msg" class="msg"></div>
+
+  <!-- 成员注册 -->
+  <div class="panel active" id="panel-register">
+    <div class="card">
+      <h3>新成员注册</h3>
+      <div class="form-group">
+        <label>昵称</label>
+        <input type="text" id="reg-nickname" placeholder="输入你的昵称">
+      </div>
+      <div class="form-group">
+        <label>学习进度</label>
+        <select id="reg-progress">
+          <option value="初学">初学</option>
+          <option value="进阶">进阶</option>
+          <option value="熟练">熟练</option>
+        </select>
+      </div>
+      <button class="btn" onclick="registerMember()">注 册</button>
+    </div>
+    <div class="card">
+      <h3>已有成员</h3>
+      <div id="member-list"></div>
+    </div>
+  </div>
+
+  <!-- 解读记录 -->
+  <div class="panel" id="panel-record">
+    <div class="card">
+      <h3>新建解读记录</h3>
+      <div class="form-group">
+        <label>选择成员</label>
+        <select id="rec-member"></select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="rec-date">
+      </div>
+      <div class="form-group">
+        <label>牌阵类型</label>
+        <select id="rec-spread">
+          <option value="单张">单张</option>
+          <option value="三张">三张</option>
+          <option value="凯尔特十字">凯尔特十字</option>
+          <option value="七星阵">七星阵</option>
+          <option value="自定义">自定义</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>问题描述</label>
+        <input type="text" id="rec-question" placeholder="你问了一个什么问题？">
+      </div>
+      <div class="form-group">
+        <label>解读内容</label>
+        <textarea id="rec-interpretation" placeholder="记录你对牌面的理解与感悟…"></textarea>
+      </div>
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="rec-public" checked>
+        <label for="rec-public" style="margin:0">公开分享到社群</label>
+      </div>
+      <button class="btn" onclick="addReading()">保存记录</button>
+    </div>
+  </div>
+
+  <!-- 社群分享 -->
+  <div class="panel" id="panel-community">
+    <div class="card">
+      <h3>社群公开解读</h3>
+      <div id="public-readings"></div>
+    </div>
+  </div>
+
+  <!-- 个人统计 -->
+  <div class="panel" id="panel-stats">
+    <div class="card">
+      <h3>个人解读统计</h3>
+      <div class="form-group">
+        <label>选择成员</label>
+        <select id="stats-member"></select>
+      </div>
+      <button class="btn btn-sm" onclick="loadMemberStats()">查看统计</button>
+      <div id="stats-result" style="margin-top:18px"></div>
+    </div>
+  </div>
+
+  <!-- 活跃排行 -->
+  <div class="panel" id="panel-top5">
+    <div class="card">
+      <h3>本月解读最活跃 Top 5</h3>
+      <div id="top5-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var LIKE_KEY = "tarot_liked_";
+
+function $(id) { return document.getElementById(id); }
+
+function showMsg(text, ok) {
+  var el = $("msg");
+  el.textContent = text;
+  el.className = "msg show " + (ok ? "msg-ok" : "msg-err");
+  setTimeout(function() { el.className = "msg"; }, 2500);
+}
+
+function api(method, path, body) {
+  var opts = { method: method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch("/api" + path, opts).then(function(r) { return r.json(); });
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.toggle("active", b.dataset.tab === name); });
+  document.querySelectorAll(".panel").forEach(function(p) { p.classList.toggle("active", p.id === "panel-" + name); });
+  if (name === "register") loadMembers();
+  if (name === "record") { loadMemberSelects(); setDefaultDate(); }
+  if (name === "community") loadPublicReadings();
+  if (name === "stats") loadMemberSelects();
+  if (name === "top5") loadTop5();
+}
+
+document.querySelectorAll(".tab-btn").forEach(function(b) {
+  b.addEventListener("click", function() { switchTab(this.dataset.tab); });
+});
+
+function setDefaultDate() {
+  $("rec-date").value = new Date().toISOString().slice(0, 10);
+}
+
+function loadMembers() {
+  api("GET", "/members").then(function(list) {
+    var html = "";
+    if (!list.length) { html = '<div class="empty">暂无成员，快来注册吧 ✦</div>'; }
+    else {
+      list.forEach(function(m) {
+        html += '<div class="reading-card"><div class="reading-meta"><span class="tag">' + esc(m.nickname) + '</span><span class="tag tag-progress">' + esc(m.progress) + '</span></div></div>';
+      });
+    }
+    $("member-list").innerHTML = html;
+  });
+}
+
+function loadMemberSelects() {
+  api("GET", "/members").then(function(list) {
+    var html = '<option value="">-- 请选择成员 --</option>';
+    list.forEach(function(m) {
+      html += '<option value="' + m.id + '">' + esc(m.nickname) + '（' + esc(m.progress) + '）</option>';
+    });
+    if ($("rec-member")) $("rec-member").innerHTML = html;
+    if ($("stats-member")) $("stats-member").innerHTML = html;
+  });
+}
+
+function registerMember() {
+  var nickname = $("reg-nickname").value.trim();
+  var progress = $("reg-progress").value;
+  if (!nickname) { showMsg("请输入昵称", false); return; }
+  api("POST", "/members", { nickname: nickname, progress: progress }).then(function(res) {
+    if (res.success) { showMsg("注册成功！欢迎 " + nickname, true); $("reg-nickname").value = ""; loadMembers(); }
+    else { showMsg(res.error || "注册失败", false); }
+  });
+}
+
+function addReading() {
+  var mid = $("rec-member").value;
+  if (!mid) { showMsg("请选择成员", false); return; }
+  var date = $("rec-date").value;
+  var spread = $("rec-spread").value;
+  var question = $("rec-question").value.trim();
+  var interp = $("rec-interpretation").value.trim();
+  var pub = $("rec-public").checked;
+  if (!date) { showMsg("请选择日期", false); return; }
+  if (!question) { showMsg("请填写问题描述", false); return; }
+  if (!interp) { showMsg("请填写解读内容", false); return; }
+  api("POST", "/readings", { member_id: parseInt(mid), reading_date: date, spread_type: spread, question: question, interpretation: interp, is_public: pub }).then(function(res) {
+    if (res.success) {
+      showMsg("解读记录已保存 ✦", true);
+      $("rec-question").value = "";
+      $("rec-interpretation").value = "";
+    }
+  });
+}
+
+function loadPublicReadings() {
+  api("GET", "/readings/public").then(function(list) {
+    var html = "";
+    if (!list.length) { html = '<div class="empty">暂无公开解读，快来分享你的感悟吧 ✦</div>'; }
+    else {
+      list.forEach(function(r) {
+        var liked = localStorage.getItem(LIKE_KEY + r.id);
+        html += '<div class="reading-card">'
+          + '<div class="reading-meta">'
+          + '<span class="tag">' + esc(r.nickname) + '</span>'
+          + '<span class="tag tag-progress">' + esc(r.progress) + '</span>'
+          + '<span class="tag">' + esc(r.spread_type) + '</span>'
+          + '<span class="tag">' + esc(r.reading_date) + '</span>'
+          + '</div>'
+          + '<div class="reading-question">Q：' + esc(r.question) + '</div>'
+          + '<div class="reading-body">' + esc(r.interpretation) + '</div>'
+          + '<div class="reading-footer">'
+          + '<button class="btn btn-sm btn-like' + (liked ? " liked" : "") + '" onclick="likeReading(' + r.id + ',this)">'
+          + (liked ? "♥ " : "♡ ") + r.likes + '</button>'
+          + '</div></div>';
+      });
+    }
+    $("public-readings").innerHTML = html;
+  });
+}
+
+function likeReading(id, btn) {
+  if (localStorage.getItem(LIKE_KEY + id)) return;
+  api("POST", "/readings/like", { reading_id: id }).then(function() {
+    localStorage.setItem(LIKE_KEY + id, "1");
+    btn.classList.add("liked");
+    var text = btn.textContent;
+    var count = parseInt(text.replace(/[^0-9]/g, "")) + 1;
+    btn.textContent = "♥ " + count;
+  });
+}
+
+function loadMemberStats() {
+  var mid = $("stats-member").value;
+  if (!mid) { showMsg("请选择成员", false); return; }
+  api("GET", "/stats/member?member_id=" + mid).then(function(data) {
+    var html = '<div class="stats-grid"><div class="stat-box"><div class="stat-num">' + data.total + '</div><div class="stat-label">解读总次数</div></div></div>';
+    var dist = data.distribution;
+    var keys = Object.keys(dist);
+    if (keys.length) {
+      html += '<h3 style="color:#e0cffc;margin:18px 0 8px;font-size:.95rem;border-left:3px solid #7f5af0;padding-left:10px">牌阵类型分布</h3>';
+      var max = 0;
+      keys.forEach(function(k) { if (dist[k] > max) max = dist[k]; });
+      keys.forEach(function(k) {
+        var pct = max > 0 ? Math.round(dist[k] / max * 100) : 0;
+        html += '<div class="dist-bar"><span class="dist-label">' + esc(k) + '</span><div class="dist-track"><div class="dist-fill" style="width:' + pct + '%"></div></div><span class="dist-count">' + dist[k] + '</span></div>';
+      });
+    }
+    $("stats-result").innerHTML = html;
+  });
+}
+
+function loadTop5() {
+  api("GET", "/stats/top5").then(function(list) {
+    var html = "";
+    if (!list.length) { html = '<div class="empty">本月暂无解读记录 ✦</div>'; }
+    else {
+      list.forEach(function(m, i) {
+        var cls = i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : "";
+        html += '<div class="top-item"><div class="top-rank ' + cls + '">' + (i + 1) + '</div><div class="top-info"><div class="top-name">' + esc(m.nickname) + ' <span class="tag tag-progress" style="font-size:.72rem">' + esc(m.progress) + '</span></div><div class="top-count">本月解读 ' + m.reading_count + ' 次</div></div></div>';
+      });
+    }
+    $("top5-list").innerHTML = html;
+  });
+}
+
+function esc(s) {
+  if (s == null) return "";
+  var d = document.createElement("div");
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+loadMembers();
+</script>
+</body>
+</html>
